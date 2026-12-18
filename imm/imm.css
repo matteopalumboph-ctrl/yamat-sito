@@ -63,3 +63,5 @@
   #luce3d .apri{top:auto;bottom:2vh;display:none}
 }
 @media (prefers-reduced-motion:reduce){.imm-fiamma,.imm-luce{display:none}}
+
+#luce3d .foto-vera:not([style*="left"]){visibility:hidden}

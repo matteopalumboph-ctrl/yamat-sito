@@ -80,7 +80,7 @@ export function scena(root, S) {
     return true;
   }
   const imgs = {};
-  TAPPE.forEach(T => { if (T.img) { const im = new Image(); im.src = T.img; imgs[T.id] = im } });
+  TAPPE.forEach(T => { if (T.img) { const im = new Image(); im.onload = () => piazzaFoto(); im.src = T.img; imgs[T.id] = im } });   /* in rete le immagini arrivano tardi: ognuna si piazza appena c'è */
   /* a riposo il prodotto è la sua foto vera, nitida, con un'ombra di contatto: le particelle servono solo per il viaggio (GIANNI §66.1) */
   const foto = TAPPE.map(T => { if (!T.img) return null; const f = document.createElement('div'); f.className = 'foto-vera';
     const im = new Image(); im.src = T.img.replace('/p_', '/f_').replace('.png', '.webp'); im.alt = ''; im.decoding = 'async'; f.appendChild(im); palco.insertBefore(f, cvP.nextSibling); return f });
@@ -156,7 +156,7 @@ export function scena(root, S) {
       if (n !== o) { f.dataset.o = n; f.style.opacity = n.toFixed(3); f.style.transform = `scale(${(.985 + n * .015).toFixed(4)})` } });
     const fo = fermo >= 0 && foto[fermo] ? +foto[fermo].dataset.o || 0 : 0;
     mat.uniforms.vis.value = (inKora ? 0 : k === 0 ? Math.min(1, t * 6) : k === SOSTE.length - 2 ? Math.max(0, 1 - t * 1.1) : 1) * Math.max(0, 1 - fo * 1.6);
-    if (!foto.some(f => f && f.style.left)) piazzaFoto();
+    if (foto.some((f, i) => f && !f.style.left && imgs[TAPPE[i].id] && imgs[TAPPE[i].id].naturalWidth)) piazzaFoto();
     mat.uniforms.t.value = t; mat.uniforms.tempo.value = (now - t0) / 1000;
     /* la prospettiva segue il mouse (non durante il passaggio dal 3D, così la polvere parte proprio dalla Kora) */
     const pa = k === 0 ? t : 1;
