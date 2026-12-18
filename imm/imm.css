@@ -1,0 +1,65 @@
+/* Yamat · esperienza immersiva (prova) */
+
+/* 7 · il fumo, sopra tutto ma trasparente ai clic */
+.imm-fumo{position:fixed;inset:0;width:100vw;height:100vh;z-index:95;pointer-events:none;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 96px,#000 150px);mask-image:linear-gradient(to bottom,transparent 0,transparent 96px,#000 150px)}
+#load:not(.done)~.imm-fumo,body:has(#load:not(.done)) .imm-fumo{-webkit-mask-image:none;mask-image:none}
+/* 6 · la fiammella che segue il mouse (accanto alla freccia, che resta) */
+.imm-fiamma{position:fixed;left:0;top:0;width:30px;height:auto;z-index:96;pointer-events:none;opacity:0;transform-origin:50% 97.5%;
+  transition:opacity .5s;will-change:transform;filter:drop-shadow(0 0 10px rgba(255,170,80,.55))}
+/* 8 · la luce della fiammella sul bosco */
+.imm-luce{position:absolute;left:0;top:0;width:1100px;height:1100px;margin:-550px 0 0 -550px;border-radius:50%;pointer-events:none;z-index:1;opacity:0;
+  background:radial-gradient(circle,rgba(255,196,120,.30) 0%,rgba(255,170,90,.12) 26%,rgba(255,150,70,0) 58%);mix-blend-mode:soft-light;transition:opacity 1.2s}
+#fc{transform-origin:50% 50%;will-change:transform}
+
+/* 2 · il loader: uno stoppino che si scalda e si accende */
+#load .imm-ld{display:grid;justify-items:center}
+#load .cera{position:relative;width:120px;height:120px;display:grid;place-items:end center}
+#load .cera::before{content:"";position:absolute;inset:auto 18px 0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(241,233,216,.25),transparent)}
+#load .stoppino{position:relative;width:2px;height:22px;margin-bottom:2px;border-radius:2px;background:linear-gradient(#1a1410 calc(30% - var(--p,0)*10%),#2b2018)}
+/* la brace in punta: cresce con il caricamento */
+#load .stoppino::before{content:"";position:absolute;left:50%;top:-3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;
+  background:#ff8a3a;opacity:calc(.15 + var(--p,0)*.85);box-shadow:0 0 calc(4px + var(--p,0)*14px) calc(var(--p,0)*4px) rgba(255,120,40,calc(.2 + var(--p,0)*.6));
+  animation:brace 1.6s ease-in-out infinite}
+@keyframes brace{50%{filter:brightness(1.5)}}
+#load .fiamma{position:absolute;left:50%;bottom:20px;width:34px;margin-left:-17px;transform-origin:50% 97.5%;transform:scale(0);opacity:0;
+  transition:transform 1s cubic-bezier(.2,1.6,.4,1),opacity .3s;filter:drop-shadow(0 0 16px rgba(255,170,80,.7))}
+#load.acceso .fiamma{transform:scale(1);opacity:1;animation:fiammaL 1.9s ease-in-out .9s infinite}
+@keyframes fiammaL{0%,100%{transform:scale(1,1) rotate(-1deg)}50%{transform:scale(.94,1.06) rotate(1.5deg)}}
+#load.acceso{background:radial-gradient(circle at 50% 46%,rgba(255,170,90,.16),transparent 40%),var(--night)}
+#load .n{transition:opacity .6s}
+#load.pronto .n{opacity:0}
+#load .scelta{display:flex;gap:28px;margin-top:34px;opacity:0;transform:translateY(8px);transition:opacity 1s var(--ease),transform 1s var(--ease);pointer-events:none}
+#load.pronto .scelta{opacity:1;transform:none;pointer-events:auto}
+#load.acceso .scelta{opacity:0;pointer-events:none}
+#load .scelta button{background:none;border:0;color:var(--bone);font:500 11px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;cursor:pointer;padding:12px 2px;border-bottom:1px solid rgba(207,163,94,.6)}
+#load .scelta button.piano{color:var(--bone-dim);border-color:rgba(241,233,216,.18)}
+#load .scelta button:hover{color:var(--gold-2)}
+#load .motto{font:italic 300 clamp(22px,2.4vw,30px)/1.2 var(--display);margin:30px 0 0;color:var(--bone);opacity:0;transition:opacity 1.2s var(--ease) .2s}
+#load.pronto .motto{opacity:.9}
+
+/* 1 · 5 · la scena 3D */
+#luce3d{position:relative;height:720vh}
+#luce3d .palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(ellipse at 62% 55%,#15110c 0%,var(--night) 62%)}
+#luce3d .kora-box,#luce3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#luce3d canvas.kora{transition:opacity .2s}
+/* la polvere non passa mai sopra il menu e il carrello (GIANNI §66.3) */
+#luce3d canvas.part{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 84px,#000 190px);mask-image:linear-gradient(to bottom,transparent 0,transparent 84px,#000 190px)}
+#luce3d .foto-vera{position:absolute;opacity:0;pointer-events:none;will-change:opacity,transform}
+#luce3d .foto-vera img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+#luce3d .foto-vera::after{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:-1}
+#luce3d .apri{z-index:3}
+#luce3d .didas{position:absolute;left:var(--gutter);top:50%;transform:translateY(-40%);max-width:min(460px,42vw);opacity:0;transition:opacity .9s var(--ease),transform 1.2s var(--ease);pointer-events:none;z-index:2}
+#luce3d .didas.on{opacity:1;transform:translateY(-50%);pointer-events:auto}
+#luce3d .didas h3{font-size:clamp(48px,6.6vw,108px);margin:18px 0 0}
+#luce3d .didas p{margin:18px 0 0;max-width:34ch;opacity:.85}
+#luce3d .didas .row{display:flex;gap:22px;align-items:center;margin-top:26px}
+#luce3d .apri{position:absolute;left:0;right:0;top:9vh;text-align:center;z-index:2;pointer-events:none}
+#luce3d .apri .display{font-size:clamp(30px,3.4vw,52px);margin-top:14px}
+@media (max-aspect-ratio:4/5){
+  #luce3d .didas{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 7vh);transform:translateY(10px);max-width:none;right:var(--gutter)}
+  #luce3d .didas.on{transform:none}
+  #luce3d .didas h3{font-size:clamp(40px,11vw,58px)}
+  #luce3d .apri{top:auto;bottom:2vh;display:none}
+}
+@media (prefers-reduced-motion:reduce){.imm-fiamma,.imm-luce{display:none}}
