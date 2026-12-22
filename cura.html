@@ -43,6 +43,9 @@
 .safe p{margin:0;color:var(--bone-dim);font-size:15px}
 @media (max-width:900px){.safe{grid-template-columns:1fr}}
 </style>
+<style>/* telefono: la foto scende, così la fiamma sta sotto il menu e resta accesa */
+@media (max-width:800px){.phead .bg{top:76px;bottom:-12%;-webkit-mask-image:linear-gradient(transparent,#000 50px);mask-image:linear-gradient(transparent,#000 50px)}.phead .bg img{opacity:.85;transform-origin:50% 0}
+.phead.short::after{background:linear-gradient(180deg,rgba(7,11,9,.5) 0,rgba(7,11,9,.06) 110px,rgba(7,11,9,.3) 34%,rgba(7,11,9,.62) 62%,var(--night) 100%)}}</style>
 </head>
 <body>
 <main>

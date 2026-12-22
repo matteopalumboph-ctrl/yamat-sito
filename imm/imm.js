@@ -78,7 +78,7 @@ requestAnimationFrame(ciclo);
 
 /* ---------- 4 · il bottone del suono, ora guida tutti i suoni ---------- */
 const snd = document.getElementById('sound');
-const segna = () => { if (!snd) return; snd.setAttribute('aria-pressed', S.on); snd.classList.toggle('on', S.on); snd.querySelector('span').textContent = S.on ? 'Silenzio' : 'Suono del bosco' };
+const segna = () => { if (!snd) return; snd.setAttribute('aria-pressed', S.on); snd.classList.toggle('on', S.on); snd.setAttribute('aria-label', S.on ? 'Spegni il suono del bosco' : 'Accendi il suono del bosco'); snd.querySelector('span').textContent = S.on ? 'Silenzio' : 'Suono del bosco' };
 snd?.addEventListener('click', () => { S.accendi(!S.on); segna() });
 
 /* ---------- 2 · il loader: lo stoppino si scalda mentre il sito arriva, poi si accende ---------- */
@@ -94,6 +94,8 @@ if (nEl) new MutationObserver(leggi).observe(nEl, { childList: true, characterDa
   setTimeout(filo, 70);
 })();
 let pronto = false, avviato = false;
+const radice = document.documentElement, blocca = e => e.preventDefault();
+if (load) { radice.classList.add('chiuso'); load.addEventListener('touchmove', blocca, { passive: false }) }
 const quandoPronto = () => { if (pronto) return; pronto = true; perc = 100; load?.style.setProperty('--p', 1); load?.classList.add('pronto');
   /* seconda visita nella stessa sessione, o arrivo diretto a una sezione: la fiamma si accende da sola (GIANNI §66.6) */
   const gia = sessionStorage.getItem('yamatEntrato');
@@ -104,7 +106,7 @@ addEventListener('yamat:pronto', quandoPronto); if (window.__yamatPronto) quando
 /* chi è già entrato in questa sessione non riaspetta: la fiamma si accende subito */
 try { if (sessionStorage.getItem('yamatEntrato') !== null || location.hash) quandoPronto() } catch (e) {}
 function entra(conSuono, veloce) {
-  if (avviato) return; avviato = true;
+  if (avviato) return; avviato = true; radice.classList.remove('chiuso'); load.removeEventListener('touchmove', blocca);
   try { if (!veloce) sessionStorage.setItem('yamatEntrato', conSuono ? '1' : '0') } catch (e) {}
   if (conSuono) { S.accendi(true); segna(); S.fiammifero() }
   load.classList.add('acceso');

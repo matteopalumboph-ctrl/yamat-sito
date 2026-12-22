@@ -48,7 +48,7 @@
 .gift .txt{padding:clamp(30px,5vw,70px);display:grid;align-content:center;gap:18px}
 .gift h2{font-size:clamp(40px,4.6vw,76px)}
 @media (max-width:800px){.gift{grid-template-columns:1fr}}
-.cal{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));border-top:1px solid var(--line)}
 .cal div{padding:34px 26px 34px 0;border-bottom:1px solid var(--line)}
 .cal div + div{padding-left:26px;border-left:1px solid var(--line)}
 .cal .label{display:block;margin-bottom:16px}
@@ -62,7 +62,7 @@
   <section class="phead">
     <div class="bg"><img fetchpriority="high" src="g/scrigno_1.jpg" srcset="v/g/scrigno_1-800.webp 800w, v/g/scrigno_1-1600.webp 1600w" sizes="100vw" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset')" alt=""></div>
     <div>
-      <span class="label">Guida ai regali · Natale 2026</span>
+      <span class="label">Guida ai regali<span data-natale> · Natale 2026</span></span>
       <h1 class="display rvx"><span class="rv"><span>Il regalo</span></span><span class="rv"><span><em>che resta</em></span></span></h1>
       <p class="up">Candele fatte a mano, scelte per cifra. Fioritura Eterna, lo Scrigno Fiorito e Kora arrivano già nella loro confezione.</p>
     </div>
@@ -112,12 +112,12 @@
   <section class="wrap tier" id="tcal">
     <div class="head"><div><span class="label">Le date</span><h2 class="display rvx" style="margin-top:22px"><span class="rv"><span>Il calendario <em>del regalo</em></span></span></h2></div></div>
     <div class="cal up">
-      <div><span class="label">27 – 30 novembre</span><b>Black Friday</b><p>Il 20% in meno su tutta la collezione, per quattro giorni.</p></div>
-      <div><span class="label">Dicembre</span><b>Per Natale</b><p>In Italia la consegna è in 2–4 giorni. L’ultimo giorno utile per riceverla entro Natale lo scriviamo qui a inizio dicembre.</p></div>
+      <div data-natale><span class="label">Dicembre</span><b>Per Natale</b><p>In Italia la consegna è in 2–4 giorni. Prima di ordinare <a href="https://wa.me/393933325473?text=Ciao%20Yamat%21%20Vorrei%20ricevere%20una%20candela%20per%20Natale%3A%20arriva%20in%20tempo%3F" target="_blank" rel="noopener" style="color:var(--bone);text-decoration:underline;text-underline-offset:4px">scrivici su WhatsApp</a>: ti diciamo se arriva in tempo.</p></div>
       <div><span class="label">Fino all’ultimo</span><b>Il buono</b><p>Il buono regalo si prepara in fretta: scrivici anche la vigilia.</p></div>
     </div>
   </section>
 </main>
+<script>/* dal 26 dicembre 2026 i riferimenti a Natale spariscono da soli */if(Date.now()>=Date.parse("2026-12-26T00:00:00+01:00"))document.querySelectorAll("[data-natale]").forEach(e=>e.remove())</script>
 <footer data-auto></footer>
 
 <script src="data.js"></script>

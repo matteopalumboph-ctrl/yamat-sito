@@ -57,8 +57,8 @@ img{display:block;max-width:100%}
 .num{font-variant-numeric:tabular-nums lining-nums}
 
 /* riga di testo che sale da una maschera */
-.rv{display:block;overflow:hidden;padding-bottom:.08em}
-.rv > span{display:block;transform:translateY(110%);transition:transform 1.4s var(--ease)}
+.rv{display:block;overflow:hidden;padding-bottom:.24em;margin-bottom:-.16em}
+.rv > span{display:block;transform:translateY(135%);transition:transform 1.4s var(--ease)}
 .on .rv > span,.shown .rv > span{transform:none}
 .on .rv:nth-child(2) > span{transition-delay:.08s}.on .rv:nth-child(3) > span{transition-delay:.16s}
 .fade,.chap .fade{opacity:0;transform:translateY(14px);transition:opacity 1.2s var(--ease) .25s,transform 1.2s var(--ease) .25s}
@@ -257,7 +257,7 @@ img.fiammella{position:fixed;left:0;top:0;width:60px;height:auto;z-index:42;poin
         <button type="button" data-g="3"><span>Il sottobosco</span><i></i></button>
         <button type="button" data-g="4"><span>La radura</span><i></i></button>
       </nav>
-      <button class="sound" id="sound" type="button" aria-pressed="false"><b aria-hidden="true"><i></i><i></i><i></i></b><span>Suono del bosco</span></button>
+      <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Accendi il suono del bosco"><b aria-hidden="true"><i></i><i></i><i></i></b><span>Suono del bosco</span></button>
     </div>
   </section>
   <div class="ponte" id="ponte" aria-hidden="true"></div>
@@ -280,7 +280,7 @@ img.fiammella{position:fixed;left:0;top:0;width:60px;height:auto;z-index:42;poin
         <div class="kora-box"><canvas class="kora" aria-hidden="true"></canvas></div>
         <canvas class="part" aria-hidden="true"></canvas>
         <div class="apri"><span class="label">Dentro la luce</span></div>
-        <article class="didas"><span class="label">I · Il ceppo di muschio</span><h3 class="display">Kora</h3><p>Resina, muschio e pino. Ti segue con lo sguardo.</p><div class="row"><span class="price num">79,99 €</span><a class="btn" href="kora.html">Scopri Kora</a></div></article>
+        <article class="didas"><span class="label">I · Il ceppo di muschio</span><h3 class="display">Kora</h3><p>Resina, muschio e pino. <span class="solo-mouse">Ti segue con lo sguardo.</span><span class="solo-dito">Gira mentre scorri.</span></p><div class="row"><span class="price num">79,99 €</span><a class="btn" href="kora.html">Scopri Kora</a></div></article>
         <article class="didas"><span class="label">III · Il ruscello</span><h3 class="display">Trilogy <em>Flames</em></h3><p>Tre candele di soia a spirale, con i petali di rosa dentro la cera.</p><div class="row"><span class="price num">59,99 €</span><a class="btn" href="trilogy-flames.html">Scopri</a></div></article>
         <article class="didas"><span class="label">IV · Il sottobosco in fiore</span><h3 class="display">Bloom</h3><p>Una peonia di cera, scolpita a mano.</p><div class="row"><span class="price num">13,99 €</span><a class="btn" href="bloom.html">Scopri</a></div></article>
         <article class="didas"><span class="label">II · Tra le radici del faggio</span><h3 class="display">Candela <em>.02D</em></h3><p>Cemento modellato a mano, cera di soia, coperchio in legno.</p><div class="row"><span class="price num">49,99 €</span><a class="btn" href="candela-02d.html">Scopri</a></div></article>
@@ -476,9 +476,13 @@ function txAt(f){for(const s of stops){if(f<=s.b+.5){
   if(s.k==='clip')return TX[s.i];const u=Math.min(1,Math.max(0,(f-s.a)/Math.max(1,s.b-s.a)));
   const a=s.i<0?.5:TX[s.i],b=TX[s.i+1]??TX[s.i];return a+(b-a)*u}}return TX[TX.length-1]}
 let VIEW={s:1,ox:0,oy:0,iw:1,ih:1};
+/* in apertura il film è a tutto schermo, poi sale piano prima della prima candela */
+function alza(f){const a=stops[0].b;const t=stops[0].i<0?Math.min(1,Math.max(0,(f-a*.45)/Math.max(1,a*.5))):1;return t*t*(3-2*t)}
 function vista(f,im){
   const W=cv.width,H=cv.height,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s0=Math.max(W/iw,H/ih);
-  if(set!=='d'||!F.fx){VIEW={s:s0,ox:(W-iw*s0)/2,oy:(H-ih*s0)/2,iw,ih};return}
+  if(set!=='d'||!F.fx){
+    /* telefono: il film sale di un decimo, così la candela sta sopra il testo; sotto, la tela è nera (22/12) */
+    VIEW={s:s0,ox:(W-iw*s0)/2,oy:(H-ih*s0)/2-(set==='m'?H*.1*alza(f):0),iw,ih};return}
   const fx=F.fx[Math.min(F.n-1,Math.max(0,Math.round(f)))],tx=txAt(f);
   let need=s0;if(fx*iw*s0<W*tx)need=W*tx/(fx*iw);else need=Math.max(s0,W*(1-tx)/(iw*(1-fx)));
   const s=Math.min(need,s0*1.14),ox=Math.min(0,Math.max(W-iw*s,W*tx-fx*iw*s));
@@ -491,12 +495,16 @@ function draw(f){
   const a=vicino(i0,-1),b=vicino(i0+1,1);
   if(a<0&&b<0)return;
   vista(f,pic(a<0?b:a));
+  if(VIEW.oy+VIEW.ih*VIEW.s<cv.height-1){cx.globalAlpha=1;cx.fillStyle='#070b09';cx.fillRect(0,0,cv.width,cv.height)}
   if(V.log)V.log.push([+f.toFixed(2),a,b,!!(V.bm&&V.bm[a]),!!(V.bm&&V.bm[b]),performance.now()|0]);   // solo con ?debug, per le prove
   if(a<0||b<0||a===b){cover(pic(a<0?b:a),1);stoppino();return}
   if(b-a>2){cover(pic(f-a<=b-f?a:b),1);cx.globalAlpha=1;stoppino();return}   // buco: il più vicino, fermo
-  const u=(f-a)/(b-a);
+  let u=(f-a)/(b-a);if(set==='m'){u=Math.min(1,Math.max(0,(u-.1)/.8))}   // e in movimento la dissolvenza è breve
   cover(pic(a),1);if(u>.02)cover(pic(b),Math.min(1,u));cx.globalAlpha=1;stoppino();
 }
+/* il bordo basso del film sfuma nel nero invece di finire con una riga */
+function orlo(){const y=VIEW.oy+VIEW.ih*VIEW.s;if(y>=cv.height-1)return;const h=cv.height*.22,g=cx.createLinearGradient(0,y-h,0,y);
+  g.addColorStop(0,'rgba(7,11,9,0)');g.addColorStop(1,'rgba(7,11,9,1)');cx.globalAlpha=1;cx.fillStyle=g;cx.fillRect(0,y-h,cv.width,h+2)}
 
 /* ---------- foglie: dal film alla collezione, come se il vento le portasse giù ---------- */
 const ponte=document.getElementById('ponte');
@@ -587,15 +595,20 @@ function foglie(){
   const on=rel>-.15&&rel<2.2;ponte.classList.toggle('on',on);if(!on){fia.style.opacity=0;fia2.style.opacity=0;FPX=FPY=-1e4;fotoSp.style.opacity=rel>0?0:fotoSp.style.opacity;if(rel<0){cv.style.opacity=1;if(SPENTO){SPENTO=0;dirty=true}}return}
   fiammella(rel);
   ponte.style.setProperty('--sf',innerWidth<700?.6:1);
-  fogl.forEach(({o,im},k)=>{const yy=H*(1.25-(rel+.1)*o.v)+k*40,xx=innerWidth*o.x+Math.sin(rel*3+k)*40-o.w/2;
+  fogl.forEach(({o,im},k)=>{let yy=H*(1.25-(rel+.1)*o.v)+k*40;const xx=innerWidth*o.x+Math.sin(rel*3+k)*40-o.w/2;
     let sx=0;if(set==='m'){const dx=xx+o.w*.6/2-FPX,dy=yy+o.w*.6/2-FPY,d=Math.hypot(dx,dy),R=170;if(d<R)sx=(dx<0?-1:1)*(R-d)*1.1}
-    im.style.transform=`translate3d(${xx+sx}px,${yy}px,0) rotate(${o.r+rel*o.rv}deg)`});
+    /* telefono: le foglie scendono solo lungo il bordo destro, mai sulle parole */
+    const X=set==='m'?Math.max(innerWidth-46+(k%2)*14,xx+sx):xx+sx;
+    if(set==='m')im.style.opacity=Math.min(1,Math.max(0,(yy-84)/50)).toFixed(2);
+    im.style.transform=`translate3d(${X}px,${yy}px,0) rotate(${o.r+rel*o.rv}deg)`});
 }
 
 /* ---------- il ciclo ---------- */
-let target=0,last=-1,active=-2;
+let target=0,last=-1,active=-2,tScroll=0;addEventListener('scroll',()=>{tScroll=performance.now()},{passive:true});
 function tick(){
   const p=frameAt();target=p.f;
+  /* telefono: da fermi ci si posa sempre su una foto intera del film, mai a metà tra due (la candela si vedeva doppia, 22/12) */
+  if(set==='m'&&performance.now()-tScroll>140){const st=F.st||1;target=Math.min(Math.floor((F.n-1)/st)*st,Math.round(target/st)*st)}
   /* tetto di velocità: un lancio del dito sul telefono porta avanti centinaia di fotogrammi in un attimo e nessun decodificatore
      li prepara in tempo (il film saltava). Così il film corre al massimo 2,4 fotogrammi per giro (~145 al secondo) e li mostra tutti;
      si decodifica attorno a ciò che si vede, guardando verso dove si va */
@@ -605,7 +618,7 @@ function tick(){
   if(target!==cur)DIR=Math.sign(target-cur);
   segui(cur,Math.sign(target-cur));fsegui(CG);
   if(Math.abs(target-cur)<.01)cur=target;
-  if(dirty||Math.abs(cur-last)>.002){draw(cur);last=cur;dirty=false}
+  if(dirty||Math.abs(cur-last)>.002){draw(cur);orlo();last=cur;dirty=false}
   /* titoli: ogni candela ha il suo, solo mentre la camera è ferma su di lei */
   const s=p.s,intro=stops[0].i<0,inHero=intro?(s.i<0&&p.u<.55):(s.k==='clip'&&s.i===0&&p.u<.16);
   hero.classList.toggle('off',!inHero);

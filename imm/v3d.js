@@ -197,9 +197,9 @@ export function mount(root, id, opts = {}) {
   const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h;
     /* distanza: la candela (con coperchio e fiamma) deve stare tutta nello schermo, sia in altezza sia in larghezza */
     const th = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    dist = Math.max(0.74 / th, (cam.aspect < 0.8 ? 0.6 : 0.62) / (th * cam.aspect));
+    dist = Math.max((cam.aspect < 0.8 && M.kit ? (h < 600 ? 1.2 : 1.02) : 0.74) / th, (cam.aspect < 0.8 ? (M.kit ? 0.7 : 0.6) : 0.62) / (th * cam.aspect));
     /* sul computer la candela sta a destra del testo; sul telefono sale nella metà alta */
-    if (cam.aspect > 1.1) cam.setViewOffset(w, h, -w * 0.16, 0, w, h); else if (cam.aspect < 0.8) cam.setViewOffset(w, h, 0, h * 0.17, w, h); else cam.clearViewOffset();
+    if (cam.aspect > 1.1) cam.setViewOffset(w, h, -w * 0.16, 0, w, h); else if (cam.aspect < 0.8) cam.setViewOffset(w, h, 0, h * (M.kit && h < 600 ? 0.14 : 0.17), w, h); else cam.clearViewOffset();
     cam.updateProjectionMatrix(); draw() };
   const place = () => { const a = THREE.MathUtils.degToRad(az), e = THREE.MathUtils.degToRad(el);
     cam.position.set(Math.sin(a) * Math.cos(e) * dist, Math.sin(e) * dist + 0.02, Math.cos(a) * Math.cos(e) * dist); cam.lookAt(0, -0.02, 0) };

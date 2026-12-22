@@ -37,8 +37,8 @@ body::after{content:"";position:fixed;inset:-50%;z-index:80;pointer-events:none;
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 
 /* comparse */
-.rv{display:block;overflow:hidden;padding-bottom:.08em}
-.rv > span{display:block;transform:translateY(110%) rotate(2deg);transform-origin:0 100%;filter:blur(7px);transition:transform 1.4s var(--ease),filter 1.6s var(--ease)}
+.rv{display:block;overflow:hidden;padding-bottom:.24em;margin-bottom:-.16em}
+.rv > span{display:block;transform:translateY(135%) rotate(2deg);transform-origin:0 100%;filter:blur(7px);transition:transform 1.4s var(--ease),filter 1.6s var(--ease)}
 .shown .rv > span,.on .rv > span{transform:none;filter:none}
 .shown .rv:nth-child(2) > span{transition-delay:.08s}.shown .rv:nth-child(3) > span{transition-delay:.16s}
 .up{opacity:0;transform:translateY(26px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
@@ -340,3 +340,13 @@ html.lenis,html.lenis body{height:auto}
 .card .row:nth-child(2){height:25px;align-items:flex-end;padding-top:0;box-sizing:content-box;padding-top:12px}
 .rv{padding-bottom:.2em;margin-bottom:-.12em}
 .top .pill.cartb{white-space:nowrap}
+
+/* telefono, 22/12: carrello sempre leggibile e aperture di pagina con un velo dietro a testata ed etichetta */
+@media (max-width:800px){
+  .top .pill.cartb{color:var(--bone)}
+  /* un velo solo, continuo; il buio in più sta soltanto dietro l'etichetta */
+  .phead::after{background:linear-gradient(180deg,rgba(7,11,9,.78) 0,rgba(7,11,9,.5) 100px,rgba(7,11,9,.5) 34%,rgba(7,11,9,.74) 58%,var(--night) 100%)}
+  .phead .label{position:relative}
+  .phead .label::before{content:"";position:absolute;z-index:-1;left:-60px;top:-34px;bottom:-34px;width:min(420px,112vw);background:radial-gradient(closest-side,rgba(7,11,9,.72),rgba(7,11,9,.5) 45%,rgba(7,11,9,0));pointer-events:none}
+  .phead .label{text-shadow:0 0 12px rgba(7,11,9,.9),0 0 4px rgba(7,11,9,.8)}
+}

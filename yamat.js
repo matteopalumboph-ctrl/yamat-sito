@@ -22,7 +22,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 
 /* la testata si fa piena scorrendo e si nasconde quando si scende */
 let lastY=scrollY;
-const onScroll=()=>{const y=scrollY;top.classList.toggle('solid',y>60&&!document.body.dataset.clear);
+const onScroll=()=>{const y=scrollY;/* sulla home la testata resta trasparente solo sopra il film: dopo si fa piena, sennò finisce sulle scritte */
+  const film=document.body.dataset.clear&&document.getElementById('film');top.classList.toggle('solid',y>60&&(!film||y>film.offsetTop+film.offsetHeight-90));
   top.classList.toggle('hide',y>lastY+4&&y>400&&!document.documentElement.classList.contains('menu-open'));if(y<lastY-4)top.classList.remove('hide');lastY=y};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 

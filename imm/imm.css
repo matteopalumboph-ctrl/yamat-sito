@@ -65,3 +65,40 @@
 @media (prefers-reduced-motion:reduce){.imm-fiamma,.imm-luce{display:none}}
 
 #luce3d .foto-vera:not([style*="left"]){visibility:hidden}
+
+/* ---------- telefono, 22/12: niente scritte sopra le candele, menu leggibile ---------- */
+@media (max-aspect-ratio:4/5){
+  /* ogni titolo su una riga: il testo occupa meno e lascia libera la candela */
+  #film .chap h2{font-size:clamp(30px,9.6vw,44px);white-space:nowrap}
+  #film .chap h2 .rv{display:inline-block;vertical-align:top}
+  #film .chap h2 .rv + .rv{margin-left:.24em}
+  #film .chap{bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate3d(0,calc((.5 - var(--u,.5))*16px),0)}
+  #film .chap .row{flex-wrap:nowrap;gap:9px}
+  #film .chap .btn{padding:15px 14px;letter-spacing:.16em;font-size:10.5px;white-space:nowrap}
+  #film .sound,.top .pill.cartb{color:var(--bone)}
+  #film .sound{backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 0 10px rgba(7,11,9,.9),0 1px 3px rgba(7,11,9,.8)}
+  body[data-clear] .top:not(.solid){text-shadow:0 0 10px rgba(7,11,9,.9)}
+  /* foglie: solo ai lati, mai sulle parole */
+  .ponte img.vicina,.ponte img.lontana{display:none}
+  /* finita la polvere non resta uno schermo vuoto: la sezione dopo sale */
+  #luce3d + #laboratorio{margin-top:-42svh;position:relative;z-index:2}
+}
+.solo-dito{display:none}
+@media (hover:none){.solo-dito{display:inline}.solo-mouse{display:none}}
+/* finché non si entra la pagina sotto non scorre */
+html.chiuso,html.chiuso body{overflow:hidden}
+html.chiuso #load{touch-action:none}
+@media (max-aspect-ratio:4/5) and (max-height:600px){#film .chap{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#film .chap p{font-size:13.5px;margin-top:8px}#film .chap .row{margin-top:12px}}
+/* giro 2 di GIANNI (22/12) */
+@media (max-aspect-ratio:4/5){
+  /* «Suono del bosco» intero solo in apertura; poi restano le tre barrette, così non passa sulle fiamme */
+  #film .sound{min-width:44px;min-height:44px;margin-top:-6px}
+  #film .hero.off ~ .sound span{position:absolute;opacity:0;pointer-events:none}
+  #film .sound span{transition:opacity .5s var(--ease)}
+  #film .chap .price{white-space:nowrap}
+  #film .chap p{max-width:min(38ch,100%)}
+}
+@media (max-aspect-ratio:4/5) and (max-height:600px){#film .chap{bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translate3d(0,calc((.5 - var(--u,.5))*8px),0)}}
+@media (max-width:350px){#film .chap .row{flex-wrap:wrap}}
+@media (max-aspect-ratio:4/5){#film .chap.r,#film .chap.l{left:var(--gutter);right:var(--gutter)}#film .chap .fade{transform:translateY(4px)}#film .chap.on .fade{transform:none}}
+@media (max-width:350px){#film .chap .label{display:none}}
