@@ -5,6 +5,7 @@
 import { fumo } from './fumo.js';
 import { creaSuono } from './suono.js';
 import { scena } from './scena.js';
+import { cinema } from './cine.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(hover: none)').matches;
@@ -21,7 +22,7 @@ const luce = document.createElement('div'); luce.className = 'imm-luce'; luce.se
 document.body.append(fl); document.getElementById('film')?.querySelector('.stage')?.appendChild(luce);
 let mx = innerWidth / 2, my = innerHeight * .6, px = mx, py = my, vx = 0, vy = 0, fx = mx, fy = my, rot = 0, sopra = false, visibile = false, entrato = false, grande = 1, gT = 1;
 addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') { if (F && entrato) F.soffio(e.clientX, e.clientY, e.movementX || 0, e.movementY || 0, .22, .0007); return }
+  if (e.pointerType === 'touch') { if (F && entrato && !(e.target.closest && e.target.closest('#sigillo'))) F.soffio(e.clientX, e.clientY, e.movementX || 0, e.movementY || 0, .22, .0007); return }
   mx = e.clientX; my = e.clientY; visibile = true;
 }, { passive: true });
 document.addEventListener('pointerleave', () => visibile = false);
@@ -39,6 +40,10 @@ if (film) new IntersectionObserver(es => filmVisto = es[0].isIntersecting).obser
 const TINTE = [[.78, .83, .78], [.80, .82, .86], [.86, .80, .84], [.88, .81, .82], [.88, .83, .76]];
 let capitolo = -2;
 
+/* ---------- 9 · la luce sul film (cine.js) ---------- */
+let C = null, relF = -9;
+if (!reduce && !/nocine/.test(location.search)) { try { C = cinema(fc, { touch, accendi: () => S.scintille() }) } catch (e) { console.warn(e) } if (debug) window.__C = C }
+
 function ciclo(now) {
   requestAnimationFrame(ciclo);
   /* fiammella: una molla la tira verso il mouse; si piega contro il movimento come una fiamma vera */
@@ -50,7 +55,7 @@ function ciclo(now) {
   const t = now / 1000, trem = 1 + Math.sin(t * 9.1) * .05 + Math.sin(t * 15.7) * .04 + Math.sin(t * 3.3) * .04;
   const sy = trem * (1 + Math.min(.5, v * .025)), sxx = (2 - trem) * (1 - Math.min(.3, v * .012));
   fl.style.transform = `translate3d(${fx - 15}px,${fy - 39}px,0) rotate(${rot.toFixed(2)}deg) scale(${(sxx * grande).toFixed(3)},${(sy * grande).toFixed(3)})`;
-  fl.style.opacity = entrato && visibile && !touch ? 1 : 0;
+  fl.style.opacity = entrato && visibile && !touch && !(sopra && sopra.classList.contains('premi')) ? 1 : 0;
   /* fumo: dalla punta, solo quando la fiamma si muove (come una candela vera) */
   /* un filo: tanti piccoli soffi lungo il tratto percorso dalla punta, non uno sbuffo per fotogramma (GIANNI §66.5) */
   { const a = rot * Math.PI / 180, h = 34 * grande, tx2 = fx + Math.sin(a) * h, ty2 = fy - Math.cos(a) * h;
@@ -63,7 +68,7 @@ function ciclo(now) {
   if (filmVisto && !touch && !reduce) {
     const nx = mx / innerWidth - .5, ny = my / innerHeight - .5;
     ox += (nx - ox) * .05; oy += (ny - oy) * .05;
-    if (fc) fc.style.transform = `perspective(1400px) rotateY(${(ox * 2.2).toFixed(3)}deg) rotateX(${(-oy * 1.6).toFixed(3)}deg) translate3d(${(-ox * 22).toFixed(2)}px,${(-oy * 14).toFixed(2)}px,0) scale(1.06)`;
+    if (fc && !C) fc.style.transform = `perspective(1400px) rotateY(${(ox * 2.2).toFixed(3)}deg) rotateX(${(-oy * 1.6).toFixed(3)}deg) translate3d(${(-ox * 22).toFixed(2)}px,${(-oy * 14).toFixed(2)}px,0) scale(1.06)`;
     const testo = `translate3d(${(ox * 26).toFixed(2)}px,${(oy * 16).toFixed(2)}px,0)`;
     if (hero) hero.style.translate = `${(ox * 30).toFixed(1)}px ${(oy * 18).toFixed(1)}px`;
     chaps.forEach(c => c.style.translate = `${(ox * 26).toFixed(1)}px ${(oy * 16).toFixed(1)}px`);
@@ -72,6 +77,7 @@ function ciclo(now) {
   }
   /* capitolo del film: una nota e il colore del fumo */
   const on = chaps.findIndex(c => c.classList.contains('on'));
+  if (C && filmVisto) { relF = film ? 1 - film.getBoundingClientRect().bottom / innerHeight : -9; C.giro(now, { on, entrato: avviato, rel: relF }) }
   if (on !== capitolo) { if (on >= 0 && capitolo !== -2) S.capitolo(on); if (on >= 0 && F) F.colore(TINTE[on]); capitolo = on }
 }
 requestAnimationFrame(ciclo);
@@ -124,4 +130,21 @@ if (luce3d && !/noscena/.test(location.search)) {
   addEventListener('scroll', () => { fermo = performance.now() }, { passive: true });
   const prova = () => { if (fatto) return; if (vicino && performance.now() - fermo > 350) { fatto = true; (window.requestIdleCallback || setTimeout)(() => scena(luce3d, S), { timeout: 600 }) } else setTimeout(prova, 150) };
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); vicino = true; prova() } }, { rootMargin: '220% 0px' }).observe(luce3d);
+}
+
+/* ---------- 10 · il sigillo (sigillo.js): si carica solo quando ci si avvicina ---------- */
+const sig = document.getElementById('sigillo');
+if (sig) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); import('./sigillo.js').then(m => { const x = m.sigillo(sig, S, { touch, reduce }); if (debug) window.__G = x }) } }, { rootMargin: '120% 0px' }).observe(sig);
+
+/* ---------- 11 · da vicino: dalla scena alla materia, con le foto vere delle candele ---------- */
+const VICINO = [['kora', 'Il coperchio, chiuso con la ceralacca.', '66% 50%'], ['c01', 'Lo stoppino a croce, nella cera di soia.', '51% 46%'], ['trilogy', 'La spirale, modellata nella cera.', '72% 60%'], ['fioritura', 'Un fiore, petalo per petalo.', '50% 45%'], ['ovale', 'Due stoppini in un solo vaso.', '49% 50%']];
+const palco = film && film.querySelector('.stage');
+if (palco && !reduce) { let aperto = null, chi = null, y0 = 0;
+  const chiudi = () => { if (!aperto) return; const a = aperto; aperto = null; a.classList.remove('su'); a.setAttribute('aria-hidden', 'true'); a.inert = true; chi && chi.focus({ preventScroll: true }) };
+  addEventListener('scroll', () => { if (aperto && Math.abs(scrollY - y0) > 70) chiudi() }, { passive: true }); addEventListener('keydown', e => { if (e.key === 'Escape') chiudi() });
+  chaps.forEach((c, i) => { const [n, frase, pos] = VICINO[i], b = document.createElement('button'); b.type = 'button'; b.className = 'vicino'; b.textContent = 'Da vicino'; b.setAttribute('aria-label', 'Guarda da vicino: ' + frase); c.querySelector('.row').append(b); let m = null;
+    b.addEventListener('click', e => { if (!m) { m = document.createElement('div'); m.className = 'macro'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', frase); m.innerHTML = `<img alt="" src="${new URL(`./m_${n}.webp`, import.meta.url).href}" style="object-position:${pos}"><div class="testo"><p>${frase}</p><button type="button" class="via">Torna al bosco</button></div>`; m.querySelector('.via').addEventListener('click', chiudi); palco.append(m);
+        import('./luce.js').then(l => l.posa(m.querySelector('img'), { polv: 1, forza: 1, ril: touch ? .45 : .8 })).catch(() => {}) }
+      const r = b.getBoundingClientRect(), p = palco.getBoundingClientRect(); m.style.setProperty('--mx', r.left + r.width / 2 + 'px'); m.style.setProperty('--my', r.top - p.top + r.height / 2 + 'px'); m.inert = false; m.removeAttribute('aria-hidden');
+      const img = m.querySelector('img'), apri = () => requestAnimationFrame(() => requestAnimationFrame(() => { m.classList.add('su'); aperto = m; chi = b; y0 = scrollY; S.tocco(); m.querySelector('.via').focus({ preventScroll: true }) })); img.complete ? apri() : (img.onload = apri) }) });
 }

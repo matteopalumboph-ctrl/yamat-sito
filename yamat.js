@@ -249,3 +249,7 @@ if(matchMedia('(hover:hover)').matches){
 if(matchMedia('(hover:none)').matches&&'IntersectionObserver' in window){
   const vio=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('vivo',e.isIntersecting)),{rootMargin:'-40% 0px -40% 0px'});
   const r0=window.yReveal;window.yReveal=(...a)=>{r0(...a);document.querySelectorAll('a.card:not([data-vivo])').forEach(c=>{c.dataset.vivo=1;vio.observe(c)})}}
+
+/* la luce radente sulle foto (imm/luce.js): aperture di pagina e prima foto del prodotto; mai con «Riduci movimento» */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelector('.phead .bg img,.gal')){const vai=()=>setTimeout(()=>import(new URL('imm/luce.js',location.href).href).catch(()=>{}),500);
+  document.readyState==='complete'?vai():addEventListener('load',vai)}

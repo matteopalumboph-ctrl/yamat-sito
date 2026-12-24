@@ -186,6 +186,7 @@ img.fiammella{position:fixed;left:0;top:0;width:60px;height:auto;z-index:42;poin
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="imm/imm.css">
+<link rel="stylesheet" href="imm/cine.css">
 <script type="importmap">{"imports":{"three":"./vendor/three-0.169.0/build/three.module.js","three/addons/":"./vendor/three-0.169.0/examples/jsm/"}}</script>
 
 <div id="load" role="status" aria-live="polite">
@@ -285,6 +286,16 @@ img.fiammella{position:fixed;left:0;top:0;width:60px;height:auto;z-index:42;poin
         <article class="didas"><span class="label">IV · Il sottobosco in fiore</span><h3 class="display">Bloom</h3><p>Una peonia di cera, scolpita a mano.</p><div class="row"><span class="price num">13,99 €</span><a class="btn" href="bloom.html">Scopri</a></div></article>
         <article class="didas"><span class="label">II · Tra le radici del faggio</span><h3 class="display">Candela <em>.02D</em></h3><p>Cemento modellato a mano, cera di soia, coperchio in legno.</p><div class="row"><span class="price num">49,99 €</span><a class="btn" href="candela-02d.html">Scopri</a></div></article>
         <article class="didas"><span class="label">IV · Il sottobosco in fiore</span><h3 class="display">Scrigno <em>Fiorito</em></h3><p>Otto candele, nastro bordeaux, sigillo di ceralacca.</p><div class="row"><span class="price num">54,99 €</span><a class="btn" href="scrigno-fiorito.html">Scopri</a></div></article>
+      </div>
+    </section>
+
+    <section id="sigillo" aria-label="Chiudi lo Scrigno col sigillo">
+      <canvas aria-hidden="true"></canvas>
+      <div class="parole">
+        <div class="atto prima"><span class="label">Il gesto finale</span><h2 class="display">Chiudilo <em>tu.</em></h2><p>Ogni Scrigno Fiorito si chiude così: un nastro bordeaux e la ceralacca calda.</p>
+          <button type="button" class="premi"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle class="p" cx="18" cy="18" r="15.915"/></svg><span>Tieni<br>premuto</span></button></div>
+        <div class="atto dopo" aria-live="polite"><span class="label">Scrigno Fiorito</span><h2 class="display">È <em>tuo.</em></h2><p>Fuori la nostra Y nella ceralacca. Dentro, otto candele.</p>
+          <div class="row"><span class="price num">54,99 €</span><a class="btn" href="scrigno-fiorito.html">Scopri lo Scrigno</a><button type="button" class="rifai">Rifallo</button></div></div>
       </div>
     </section>
 
@@ -604,6 +615,8 @@ function foglie(){
 }
 
 /* ---------- il ciclo ---------- */
+/* il film per cine.js: la luce, il rilievo, la foschia si aggiungono lì */
+const FILM=window.__film={n:0,get cur(){return cur},get F(){return F},get set(){return set},get view(){return VIEW},get ready(){return ready}};
 let target=0,last=-1,active=-2,tScroll=0;addEventListener('scroll',()=>{tScroll=performance.now()},{passive:true});
 function tick(){
   const p=frameAt();target=p.f;
@@ -618,7 +631,7 @@ function tick(){
   if(target!==cur)DIR=Math.sign(target-cur);
   segui(cur,Math.sign(target-cur));fsegui(CG);
   if(Math.abs(target-cur)<.01)cur=target;
-  if(dirty||Math.abs(cur-last)>.002){draw(cur);orlo();last=cur;dirty=false}
+  if(dirty||Math.abs(cur-last)>.002){draw(cur);orlo();FILM.n++;last=cur;dirty=false}
   /* titoli: ogni candela ha il suo, solo mentre la camera è ferma su di lei */
   const s=p.s,intro=stops[0].i<0,inHero=intro?(s.i<0&&p.u<.55):(s.k==='clip'&&s.i===0&&p.u<.16);
   hero.classList.toggle('off',!inHero);

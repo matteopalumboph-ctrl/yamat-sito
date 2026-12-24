@@ -61,6 +61,13 @@ export function creaSuono(opz = {}) {
       celesta(74, .55, .05); celesta(81, .75, .035) },
     /* passaggio di capitolo nel film: una nota sola, diversa per ogni candela */
     capitolo(i) { if (!on) return; celesta(SCALA[(i * 2) % SCALA.length], 0, .06); celesta(SCALA[(i * 2 + 2) % SCALA.length] - 12, .02, .03) },
+    /* la ceralacca che cola: un suono basso e denso, finché si tiene premuto */
+    versa(v) { if (!ac || !on) return; if (!S._v) { if (!v) return; const b = ac.createBufferSource(), n = rumore(2, 0); b.buffer = n.buffer; b.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240; f.Q.value = 5; const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.3; lg.gain.value = 90; l.connect(lg); lg.connect(f.frequency); l.start(); const g = ac.createGain(); g.gain.value = 0; b.connect(f); f.connect(g); g.connect(master); b.start(); S._v = g }
+      if (S._vs !== v) { S._vs = v; S._v.gain.setTargetAtTime(v ? .16 : 0, ac.currentTime, .15) } },
+    /* il timbro: ottone e legno sulla cera, un colpo sordo */
+    timbro() { if (!on) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(46, t + .16); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .34); o.connect(g); g.connect(master); o.start(t); o.stop(t + .36);
+      const n = rumore(.09, 3), f = ac.createBiquadFilter(), k = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 900; k.gain.value = .4; n.connect(f); f.connect(k); k.connect(master); k.connect(riverbero); n.start(t) },
+    brilla() { if (!on) return; [0, 2, 4, 5].forEach((i, k) => celesta(SCALA[i], k * .13, .045)) },
     /* legno: tocco breve sui bottoni e sui link */
     tocco() { if (!on) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(380, t + .08);
       g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .12); o.connect(g); g.connect(master); o.start(t); o.stop(t + .13) },

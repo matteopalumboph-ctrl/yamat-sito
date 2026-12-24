@@ -94,7 +94,7 @@ window.YAMAT = {
       body: 'Otto candele in cera di soia, sette fiori in miniatura e una candela cilindrica, custodite in una scatola crema chiusa da un nastro bordeaux e sigillata a ceralacca, come una lettera d’altri tempi.',
       notes: ['Profumi delicati'],
       options: [],
-      facts: [['Candele', '7 artigianali'], ['Cera', 'Soia pura al 100%'], ['Chiusura', 'Nastro e ceralacca'], ['Confezione', 'Regalo, inclusa']],
+      facts: [['Candele', '8 artigianali: sette fiori e una cilindrica'], ['Cera', 'Soia pura al 100%'], ['Chiusura', 'Nastro e ceralacca'], ['Confezione', 'Regalo, inclusa']],
       img: 'shop/scrigno.jpg',
       gallery: ['g/scrigno_1.jpg', 'g/scrigno_2.jpg', 'g/scrigno_3.jpg', 'g/scrigno_0.jpg']
     },
